@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bullish Joins Solstice — The Yield Layer</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --navy: #0B1120;
+    --slate: #1E2937;
+    --slate-light: #253347;
+    --cyan: #22D3EE;
+    --cyan-dim: #0e8ea3;
+    --indigo: #6366F1;
+    --indigo-dim: #4345b0;
+    --white: #F8FAFC;
+    --gray: #94A3B8;
+    --border: rgba(34,211,238,0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background-color: var(--navy);
+    color: var(--white);
+    font-family: 'Inter', system-ui, sans-serif;
+    line-height: 1.6;
+  }
+  h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; }
+
+  /* NAVBAR */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; height: 64px;
+    background: rgba(11,17,32,0.85);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { display: flex; align-items: center; gap: 0.5rem; text-decoration: none; }
+  .nav-logo span { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.15rem; color: var(--white); letter-spacing: -0.01em; }
+  .nav-links { display: flex; gap: 1.75rem; list-style: none; }
+  .nav-links a { color: var(--gray); text-decoration: none; font-size: 0.875rem; font-weight: 500; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--cyan); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--cyan), var(--indigo));
+    color: #fff; border: none; padding: 0.5rem 1.1rem;
+    border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+    transition: opacity 0.2s, transform 0.15s;
+    display: inline-block;
+  }
+  .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn-secondary {
+    color: var(--cyan); border: 1px solid var(--cyan);
+    padding: 0.5rem 1.1rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+    transition: background 0.2s, transform 0.15s;
+    display: inline-block; background: transparent;
+  }
+  .btn-secondary:hover { background: rgba(34,211,238,0.08); transform: translateY(-1px); }
+
+  /* HAMBURGER */
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; }
+  .hamburger span { display: block; width: 22px; height: 2px; background: var(--white); border-radius: 2px; transition: all 0.3s; }
+  .mobile-menu {
+    display: none; position: fixed; top: 64px; left: 0; right: 0; z-index: 99;
+    background: rgba(11,17,32,0.97); border-bottom: 1px solid var(--border);
+    padding: 1.5rem 2rem; flex-direction: column; gap: 1rem;
+  }
+  .mobile-menu a { color: var(--gray); text-decoration: none; font-size: 1rem; font-weight: 500; padding: 0.5rem 0; border-bottom: 1px solid var(--border); }
+  .mobile-menu a:hover { color: var(--cyan); }
+  .mobile-menu.open { display: flex; }
+
+  /* SECTIONS */
+  section { padding: 5rem 2rem; }
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  /* HERO */
+  .hero {
+    padding-top: 9rem; padding-bottom: 5rem;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(34,211,238,0.07) 0%, transparent 70%);
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 50% at 80% 60%, rgba(99,102,241,0.06) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .hero-label {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(34,211,238,0.1); border: 1px solid rgba(34,211,238,0.25);
+    color: var(--cyan); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; border-radius: 100px; padding: 0.3rem 0.9rem;
+    margin-bottom: 1.5rem;
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    font-weight: 700; line-height: 1.1; letter-spacing: -0.03em;
+    background: linear-gradient(135deg, #F8FAFC 40%, #22D3EE 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 1.1rem;
+  }
+  .hero-subtitle { font-size: 1.15rem; color: var(--gray); max-width: 640px; margin-bottom: 2rem; line-height: 1.7; }
+  .hero-ctas { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 3.5rem; }
+  .btn-large { padding: 0.75rem 1.6rem; font-size: 0.95rem; }
+
+  /* HERO VISUAL */
+  .hero-visual {
+    display: flex; align-items: center; justify-content: center; gap: 1.5rem;
+    flex-wrap: wrap; margin-top: 1rem;
+  }
+  .org-chip {
+    display: flex; align-items: center; gap: 0.6rem;
+    background: var(--slate); border: 1px solid var(--border);
+    border-radius: 12px; padding: 0.75rem 1.25rem;
+    font-weight: 600; font-size: 0.95rem;
+  }
+  .connector {
+    display: flex; align-items: center; gap: 0.5rem;
+    color: var(--cyan); font-size: 0.82rem; font-weight: 600;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    background: var(--slate); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    padding: 2rem 2rem;
+  }
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; max-width: 1100px; margin: 0 auto; }
+  .stat-item { text-align: center; padding: 0.5rem; }
+  .stat-value { font-family: 'Space Grotesk', sans-serif; font-size: 1.75rem; font-weight: 700; color: var(--cyan); }
+  .stat-label { font-size: 0.8rem; color: var(--gray); margin-top: 0.2rem; }
+
+  /* CARDS */
+  .card {
+    background: var(--slate); border: 1px solid var(--border);
+    border-radius: 16px; padding: 2rem;
+  }
+  .card-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1rem;
+  }
+  .card-icon.cyan { background: rgba(34,211,238,0.12); }
+  .card-icon.indigo { background: rgba(99,102,241,0.12); }
+
+  /* QUOTE */
+  .quote-block {
+    border-left: 3px solid var(--cyan);
+    padding: 1rem 1.5rem; margin: 1.5rem 0;
+    background: rgba(34,211,238,0.04); border-radius: 0 8px 8px 0;
+  }
+  .quote-block p { font-size: 1rem; color: var(--white); font-style: italic; line-height: 1.7; }
+  .quote-block cite { font-size: 0.82rem; color: var(--gray); font-style: normal; display: block; margin-top: 0.5rem; }
+
+  /* SECTION HEADERS */
+  .section-eyebrow {
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--cyan); margin-bottom: 0.6rem;
+  }
+  .section-title { font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 700; letter-spacing: -0.02em; margin-bottom: 1rem; }
+  .section-body { color: var(--gray); line-height: 1.75; max-width: 680px; }
+
+  /* TWO COL */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+
+  /* REFERRAL CTA */
+  .cta-section {
+    background: linear-gradient(135deg, rgba(34,211,238,0.07), rgba(99,102,241,0.07));
+    border: 1px solid var(--border); border-radius: 20px; padding: 3rem 2rem; text-align: center;
+  }
+  .referral-code {
+    display: inline-block;
+    font-family: 'Space Grotesk', monospace; font-size: 1.1rem; font-weight: 700;
+    letter-spacing: 0.12em; color: var(--cyan);
+    background: rgba(34,211,238,0.1); border: 1px solid rgba(34,211,238,0.3);
+    border-radius: 8px; padding: 0.5rem 1.25rem; margin: 1rem 0;
+  }
+  .cta-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2.5rem 2rem; text-align: center;
+  }
+  .footer-links { display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1rem; }
+  .footer-links a { color: var(--gray); text-decoration: none; font-size: 0.85rem; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--cyan); }
+  .footer-disclaimer { color: #64748B; font-size: 0.78rem; max-width: 600px; margin: 0 auto; }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 0; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-up { animation: fadeUp 0.6s ease both; }
+  .fade-up-delay-1 { animation-delay: 0.1s; }
+  .fade-up-delay-2 { animation-delay: 0.22s; }
+  .fade-up-delay-3 { animation-delay: 0.34s; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 0 1.25rem; }
+    .nav-links, .nav-cta { display: none; }
+    .hamburger { display: flex; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .two-col { grid-template-columns: 1fr; }
+    section { padding: 3.5rem 1.25rem; }
+    .hero { padding-top: 7rem; padding-bottom: 3rem; }
+    .hero-visual { gap: 0.75rem; }
+    .cta-section { padding: 2rem 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a class="nav-logo" href="#">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+      <circle cx="11" cy="11" r="4.5" fill="#22D3EE"/>
+      <line x1="11" y1="1" x2="11" y2="4" stroke="#22D3EE" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="11" y1="18" x2="11" y2="21" stroke="#22D3EE" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="1" y1="11" x2="4" y2="11" stroke="#22D3EE" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="18" y1="11" x2="21" y2="11" stroke="#22D3EE" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="3.93" y1="3.93" x2="6.05" y2="6.05" stroke="#6366F1" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="15.95" y1="15.95" x2="18.07" y2="18.07" stroke="#6366F1" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="18.07" y1="3.93" x2="15.95" y2="6.05" stroke="#6366F1" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="6.05" y1="15.95" x2="3.93" y2="18.07" stroke="#6366F1" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <span>Solstice</span>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="#milestone">The Milestone</a></li>
+    <li><a href="#dual-role">Dual Role</a></li>
+    <li><a href="#eusx">eUSX</a></li>
+    <li><a href="#gdn">Global Dollar Network</a></li>
+    <li><a href="#join">Join</a></li>
+  </ul>
+
+  <a class="btn-primary nav-cta" href="https://app.solstice.finance/?ref=1YtsUVXmhd" target="_blank" rel="noopener">
+    Allocate on YieldVault
+  </a>
+  <div class="hamburger" id="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#milestone" onclick="closeMobile()">The Milestone</a>
+  <a href="#dual-role" onclick="closeMobile()">Dual Role</a>
+  <a href="#eusx" onclick="closeMobile()">eUSX</a>
+  <a href="#gdn" onclick="closeMobile()">Global Dollar Network</a>
+  <a href="#join" onclick="closeMobile()">Join</a>
+  <a class="btn-primary" style="text-align:center;margin-top:0.5rem;" href="https://app.solstice.finance/?ref=1YtsUVXmhd" target="_blank" rel="noopener">Allocate on YieldVault</a>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="container">
+    <div class="hero-label fade-up">
+      <svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="#22D3EE"/></svg>
+      Major Milestone
+    </div>
+    <h1 class="fade-up fade-up-delay-1">Bullish (NYSE: BLSH)<br>Joins Solstice</h1>
+    <p class="hero-subtitle fade-up fade-up-delay-2">
+      NYSE-listed digital asset exchange allocates into on-chain delta-neutral yield—pushing Solstice TVL past $500M and marking a new era for institutional DeFi on Solana.
+    </p>
+    <div class="hero-ctas fade-up fade-up-delay-3">
+      <a class="btn-primary btn-large" href="https://bullish.com" target="_blank" rel="noopener">Trade USX & eUSX on Bullish</a>
+      <a class="btn-secondary btn-large" href="https://app.solstice.finance/?ref=1YtsUVXmhd" target="_blank" rel="noopener">Allocate to YieldVault ↗</a>
+    </div>
+
+    <!-- Visual connection -->
+    <div class="hero-visual fade-up" style="animation-delay:0.45s">
+      <div class="org-chip">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <rect x="2" y="4" width="16" height="12" rx="3" fill="#22D3EE" opacity="0.2" stroke="#22D3EE" stroke-width="1.2"/>
+          <path d="M6 10h8M10 6v8" stroke="#22D3EE" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <span style="font-size:0.9rem;">Bullish</span>
+        <span style="font-size:0.72rem;color:var(--gray);font-weight:400;">NYSE: BLSH</span>
+      </div>
+      <div class="connector">
+        <svg width="32" height="2" viewBox="0 0 32 2"><line x1="0" y1="1" x2="32" y2="1" stroke="#22D3EE" stroke-width="1.5" stroke-dasharray="4 3"/></svg>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="7" stroke="#22D3EE" stroke-width="1.2"/>
+          <path d="M5 8l2 2 4-4" stroke="#22D3EE" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <svg width="32" height="2" viewBox="0 0 32 2"><line x1="0" y1="1" x2="32" y2="1" stroke="#22D3EE" stroke-width="1.5" stroke-dasharray="4 3"/></svg>
+      </div>
+      <div class="org-chip">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <circle cx="9" cy="9" r="3.5" fill="#6366F1" opacity="0.8"/>
+          <circle cx="9" cy="9" r="7" stroke="#6366F1" stroke-width="1.2" stroke-dasharray="3 2"/>
+        </svg>
+        <span style="font-size:0.9rem;">Solstice</span>
+        <span style="font-size:0.72rem;color:var(--gray);font-weight:400;">The Yield Layer</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stats-grid">
+    <div class="stat-item">
+      <div class="stat-value">$500M+</div>
+      <div class="stat-label">Total Value Locked</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">30+</div>
+      <div class="stat-label">Institutional Allocators</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">NYSE</div>
+      <div class="stat-label">Listed Exchange Partner</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">GDN</div>
+      <div class="stat-label">Founding Members</div>
+    </div>
+  </div>
+</div>
+
+<!-- THE MOMENT -->
+<section id="milestone">
+  <div class="container">
+    <p class="section-eyebrow">The Moment</p>
+    <h2 class="section-title">A Regulated Exchange Moves On-Chain</h2>
+    <p class="section-body" style="max-width:720px;margin-bottom:1.75rem;">
+      Bullish is one of the most recognized names in regulated digital asset infrastructure. Founded with backing from industry heavyweights and publicly listed on the New York Stock Exchange under the ticker <strong style="color:var(--white);">BLSH</strong>, Bullish operates at the intersection of institutional compliance and deep liquidity.
+    </p>
+    <p class="section-body" style="max-width:720px;margin-bottom:1.75rem;">
+      Their decision to allocate into Solstice's YieldVault—and to list USX and eUSX as trading pairs on their exchange—is a signal that on-chain, delta-neutral yield has matured enough to sit alongside the most rigorous institutional standards. It pushes Solstice's total value locked past the <strong style="color:var(--white);">$500 million</strong> threshold and brings Solstice's institutional allocator count above 30.
+    </p>
+
+    <div class="quote-block">
+      <p>"Solstice represents exactly the kind of yield infrastructure that regulated institutions have been waiting for. Delta-neutral, transparent, on-chain—this is how we bridge TradFi capital with Solana DeFi."</p>
+      <cite>— Tarun Kapoor, VP at Bullish</cite>
+    </div>
+
+    <div class="quote-block" style="margin-top:1rem;">
+      <p>"Having Bullish as both an allocator and a listing venue for Solstice assets is a validation of the architecture we've been building. This is the moment the Yield Layer becomes real for institutions."</p>
+      <cite>— Ben Nadareski, Solstice</cite>
+    </div>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<!-- DUAL ROLE -->
+<section id="dual-role">
+  <div class="container">
+    <p class="section-eyebrow">Bullish's Dual Role</p>
+    <h2 class="section-title">Allocator & Venue</h2>
+    <p class="section-body" style="margin-bottom:2rem;">
+      Bullish doesn't just participate in the Solstice ecosystem from one angle. They operate in two distinct, complementary capacities—making this one of the most strategically significant partnerships Solstice has formed.
+    </p>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-icon cyan">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <path d="M3 11h16M11 3l8 8-8 8" stroke="#22D3EE" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.6rem;">Capital Allocator</h3>
+        <p style="color:var(--gray);font-size:0.9rem;line-height:1.7;">
+          Bullish is deploying capital directly into Solstice's <strong style="color:var(--white);">eUSX</strong> strategy via YieldVault. This means a NYSE-listed institution is now a participant in Solana-native, delta-neutral on-chain yield—alongside 30+ other institutional allocators. It sets a clear precedent that regulated entities can access this infrastructure with confidence.
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-icon indigo">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <rect x="3" y="6" width="16" height="12" rx="3" stroke="#6366F1" stroke-width="1.6"/>
+            <path d="M7 6V5a4 4 0 018 0v1" stroke="#6366F1" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M11 12v2" stroke="#6366F1" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="11" cy="12" r="1" fill="#6366F1"/>
+          </svg>
+        </div>
+        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.6rem;">Trading Venue</h3>
+        <p style="color:var(--gray);font-size:0.9rem;line-height:1.7;">
+          Bullish is listing <strong style="color:var(--white);">USX, eUSX, and SLX</strong> as actively traded pairs on their exchange. This gives Solstice assets exposure to Bullish's institutional-grade order book, driving real volume and providing deep liquidity for market participants who want to enter or exit Solstice positions through a regulated venue.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<!-- WHY IT MATTERS -->
+<section>
+  <div class="container">
+    <p class="section-eyebrow">Why This Is a Milestone</p>
+    <h2 class="section-title">Institutional Trust, Now On-Chain</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start;">
+      <div>
+        <p style="color:var(--gray);line-height:1.75;margin-bottom:1rem;">
+          For years, the narrative around DeFi and institutional capital was a question: <em style="color:var(--white);">when</em>? When would a fully regulated, publicly listed exchange commit real capital to an on-chain yield strategy built on a public blockchain?
+        </p>
+        <p style="color:var(--gray);line-height:1.75;">
+          Bullish's move answers that question. A NYSE-listed entity, subject to public market oversight and regulatory scrutiny, has made a deliberate, public allocation into Solana-native yield infrastructure. That's not a pilot. That's a statement about the maturity of the underlying technology and the trust it has earned.
+        </p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div class="card" style="padding:1.25rem 1.5rem;">
+          <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.4rem;">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#22D3EE" stroke-width="1.2"/><path d="M5 8l2 2 4-4" stroke="#22D3EE" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span style="font-weight:600;font-size:0.9rem;">Public Market Accountability</span>
+          </div>
+          <p style="color:var(--gray);font-size:0.83rem;">NYSE listing means Bullish's decisions are subject to public disclosure and scrutiny—raising the bar for what "institutional" means in DeFi.</p>
+        </div>
+        <div class="card" style="padding:1.25rem 1.5rem;">
+          <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.4rem;">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#6366F1" stroke-width="1.2"/><path d="M5 8l2 2 4-4" stroke="#6366F1" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span style="font-weight:600;font-size:0.9rem;">Solana DeFi Infrastructure</span>
+          </div>
+          <p style="color:var(--gray);font-size:0.83rem;">Solstice is built natively on Solana. This milestone demonstrates that high-speed, low-cost Layer 1 infrastructure is now credible for institutional-grade capital allocation.</p>
+        </div>
+        <div class="card" style="padding:1.25rem 1.5rem;">
+          <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.4rem;">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#22D3EE" stroke-width="1.2"/><path d="M5 8l2 2 4-4" stroke="#22D3EE" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span style="font-weight:600;font-size:0.9rem;">Delta-Neutral Strategy</span>
+          </div>
+          <p style="color:var(--gray);font-size:0.83rem;">eUSX's delta-neutral approach means yield is generated without directional crypto exposure—a critical requirement for many regulated allocators.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<!-- EUSX & YIELDVAULT -->
+<section id="eusx">
+  <div class="container">
+    <p class="section-eyebrow">Product</p>
+    <h2 class="section-title">What Is eUSX & YieldVault?</h2>
+    <div class="two-col">
+      <div>
+        <p style="color:var(--gray);line-height:1.75;margin-bottom:1rem;">
+          <strong style="color:var(--white);">eUSX</strong> is Solstice's on-chain delta-neutral yield strategy, denominated in USD. It generates yield through a carefully structured set of on-chain positions designed to remain neutral to the directional price movement of crypto assets—meaning the strategy does not take a bet on prices going up or down.
+        </p>
+        <p style="color:var(--gray);line-height:1.75;margin-bottom:1rem;">
+          The strategy has maintained a multi-year track record of positive monthly returns. It is fully transparent and runs on-chain, so allocators can verify positions at any time without relying on an intermediary.
+        </p>
+        <p style="color:var(--gray);line-height:1.75;">
+          <strong style="color:var(--white);">YieldVault</strong> is the access point. It's the interface through which both retail and institutional allocators deploy capital into eUSX. Allocations can be made directly at <a href="https://app.solstice.finance/?ref=1YtsUVXmhd" style="color:var(--cyan);text-decoration:none;">app.solstice.finance</a>.
+        </p>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:1.25rem;">
+        <div style="display:flex;gap:0.75rem;align-items:flex-start;">
+          <div style="min-width:8px;min-height:8px;width:8px;height:8px;border-radius:50%;background:var(--cyan);margin-top:0.35rem;"></div>
+          <p style="color:var(--gray);font-size:0.9rem;line-height:1.65;"><strong style="color:var(--white);">Delta-neutral design</strong> — yield without directional crypto price exposure.</p>
+        </div>
+        <div style="display:flex;gap:0.75rem;align-items:flex-start;">
+          <div style="min-width:8px;min-height:8px;width:8px;height:8px;border-radius:50%;background:var(--cyan);margin-top:0.35rem;"></div>
+          <p style="color:var(--gray);font-size:0.9rem;line-height:1.65;"><strong style="color:var(--white);">Fully on-chain</strong> — positions verifiable by anyone, at any time.</p>
+        </div>
+        <div style="display:flex;gap:0.75rem;align-items:flex-start;">
+          <div style="min-width:8px;min-height:8px;width:8px;height:8px;border-radius:50%;background:var(--cyan);margin-top:0.35rem;"></div>
+          <p style="color:var(--gray);font-size:0.9rem;line-height:1.65;"><strong style="color:var(--white);">Multi-year track record</strong> — positive monthly returns across multiple market cycles.</p>
+        </div>
+        <div style="display:flex;gap:0.75rem;align-items:flex-start;">
+          <div style="min-width:8px;min-height:8px;width:8px;height:8px;border-radius:50%;background:var(--indigo);margin-top:0.35rem;"></div>
+          <p style="color:var(--gray);font-size:0.9rem;line-height:1.65;"><strong style="color:var(--white);">Built on Solana</strong> — fast finality, low cost, and composable DeFi infrastructure.</p>
+        </div>
+        <div style="display:flex;gap:0.75rem;align-items:flex-start;">
+          <div style="min-width:8px;min-height:8px;width:8px;height:8px;border-radius:50%;background:var(--indigo);margin-top:0.35rem;"></div>
+          <p style="color:var(--gray);font-size:0.9rem;line-height:1.65;"><strong style="color:var(--white);">Institutional-grade access</strong> — now confirmed by a NYSE-listed allocator.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<!-- GDN -->
+<section id="gdn">
+  <div class="container">
+    <p class="section-eyebrow">Infrastructure</p>
+    <h2 class="section-title">Global Dollar Network</h2>
+    <p class="section-body" style="margin-bottom:1.5rem;">
+      Both Solstice and Bullish are founding members of the <strong style="color:var(--white);">Global Dollar Network (GDN)</strong>—a coalition focused on building regulated dollar infrastructure for the on-chain economy.
+    </p>
+    <p class="section-body" style="margin-bottom:2rem;">
+      USDG, the network's stablecoin, is among the assets that back <strong style="color:var(--white);">USX</strong>—Solstice's dollar-pegged stablecoin. This creates a coherent loop: regulated dollar infrastructure flows into USX, which powers eUSX's yield strategy, which is now accessible to institutions via YieldVault and tradeable on Bullish.
+    </p>
+    <div class="card" style="display:flex;align-items:center;gap:2rem;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:0.6rem;">
+        <div style="width:10px;height:10px;border-radius:50%;background:var(--cyan);"></div>
+        <span style="font-size:0.9rem;font-weight:600;">USDG (GDN)</span>
+      </div>
+      <svg width="24" height="2" viewBox="0 0 24 2"><line x1="0" y1="1" x2="24" y2="1" stroke="var(--gray)" stroke-width="1.2" stroke-dasharray="3 2"/></svg>
+      <div style="display:flex;align-items:center;gap:0.6rem;">
+        <div style="width:10px;height:10px;border-radius:50%;background:var(--indigo);"></div>
+        <span style="font-size:0.9rem;font-weight:600;">USX</span>
+      </div>
+      <svg width="24" height="2" viewBox="0 0 24 2"><line x1="0" y1="1" x2="24" y2="1" stroke="var(--gray)" stroke-width="1.2" stroke-dasharray="3 2"/></svg>
+      <div style="display:flex;align-items:center;gap:0.6rem;">
+        <div style="width:10px;height:10px;border-radius:50%;background:var(--cyan);"></div>
+        <span style="font-size:0.9rem;font-weight:600;">eUSX / YieldVault</span>
+      </div>
+      <svg width="24" height="2" viewBox="0 0 24 2"><line x1="0" y1="1" x2="24" y2="1" stroke="var(--gray)" stroke-width="1.2" stroke-dasharray="3 2"/></svg>
+      <div style="display:flex;align-items:center;gap:0.6rem;">
+        <div style="width:10px;height:10px;border-radius:50%;background:var(--indigo);"></div>
+        <span style="font-size:0.9rem;font-weight:600;">Bullish Exchange</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<!-- JOIN CTA -->
+<section id="join">
+  <div class="container">
+    <div class="cta-section">
+      <p class="section-eyebrow" style="margin-bottom:0.75rem;">Join the Movement</p>
+      <h2 style="font-size:clamp(1.6rem,3vw,2.2rem);font-weight:700;letter-spacing:-0.02em;margin-bottom:0.75rem;">
+        Drive Volume. Allocate On-Chain.
+      </h2>
+      <p style="color:var(--gray);max-width:560px;margin:0 auto 1.5rem;line-height:1.7;font-size:0.95rem;">
+        Help grow the Solstice ecosystem by trading USX and eUSX on Bullish, or by allocating into YieldVault using the referral code below. Every allocation and every trade deepens liquidity and strengthens the institutional case for on-chain yield.
+      </p>
+      <div style="margin-bottom:0.5rem;font-size:0.8rem;color:var(--gray);letter-spacing:0.05em;text-transform:uppercase;">Referral Code</div>
+      <div class="referral-code">1YtsUVXmhd</div>
+      <div class="cta-buttons">
+        <a class="btn-primary btn-large" href="https://app.solstice.finance/?ref=1YtsUVXmhd" target="_blank" rel="noopener">
+          Allocate to YieldVault with Referral
+        </a>
+        <a class="btn-secondary btn-large" href="https://bullish.com" target="_blank" rel="noopener">
+          Trade on Bullish
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-links">
+    <a href="https://solstice.finance" target="_blank" rel="noopener">solstice.finance</a>
+    <a href="https://app.solstice.finance/?ref=1YtsUVXmhd" target="_blank" rel="noopener">YieldVault</a>
+    <a href="https://x.com/solsticefi" target="_blank" rel="noopener">@solsticefi on X</a>
+    <a href="https://bullish.com" target="_blank" rel="noopener">Bullish Exchange</a>
+  </div>
+  <p class="footer-disclaimer">
+    This is educational content only and does not constitute financial advice. Past performance of any strategy does not guarantee future results. Allocating into DeFi protocols involves risk.
+  </p>
+</footer>
+
+<script>
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  hamburger.addEventListener('click', () => {
+    mobileMenu.classList.toggle('open');
+  });
+  function closeMobile() {
+    mobileMenu.classList.remove('open');
+  }
+</script>
+</body>
+</html>
